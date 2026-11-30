@@ -11,12 +11,12 @@ using TotS.Items;
 namespace UnofficialPatch.Patches;
 
 /// <summary>
-/// U-05: Willow Took sells Windfall Wood and the Fire Pit (U-04). No shop in the game sells either; Willow is its
-/// woodworker (she sells the furniture) and the one villager whose trades take Windfall Wood, so she is the one to sell
-/// wood and a ring of stones to burn it in.
+/// U-05: Willow Took sells Windfall Wood, the Fire Pit (U-04) and the Outside Shed (U-02). No shop in the game sells
+/// any of them; Willow is its woodworker (she sells the furniture) and the one villager whose trades take Windfall Wood,
+/// so she is the one to sell wood, a ring of stones to burn it in and a shed to keep it in.
 /// <list type="bullet">
 /// <item>A shop's stock is rolled at each restock from the game's shop stock database (<see cref="ShopStockDatabase"/>),
-/// entry by entry: owner, item, friendship range, season chances, quality weights, how many, price. Two entries of this
+/// entry by entry: owner, item, friendship range, season chances, quality weights, how many, price. Entries of this
 /// mod's are added to that database, once, before the shop stock handler first reads it (a new world's shops, or a
 /// save's shops being read). So a save made before this mod sees them from Willow's next restock.</item>
 /// <item>What she has in stock is the game's own items, saved as its other stock, so a save still loads without this
@@ -36,6 +36,9 @@ public static class Shop_Patches
 
     internal const float FirePitPrice = 150f;
 
+    /// <summary>A small building: about her dearer furniture (cabinets 200-240, wardrobes 360).</summary>
+    internal const float ShedPrice = 250f;
+
     private static readonly List<string> s_Added = new();
     private static string s_Problem;
 
@@ -51,6 +54,7 @@ public static class Shop_Patches
     {
         new() { ItemId = FirePit_Patches.WoodTypeId, Price = WoodPrice, Min = 6, Max = 9 },
         new() { ItemId = FirePit_Patches.FirePitTypeId, Price = FirePitPrice, Min = 1, Max = 1 },
+        new() { ItemId = Shed_Patches.ShedTypeId, Price = ShedPrice, Min = 1, Max = 1 },
     };
 
     [HarmonyPatch(typeof(ShopStockHandler), "CheckShopRegistered")]
@@ -122,7 +126,7 @@ public static class Shop_Patches
     // ------------------------------------------------------------------ for the control tool
 
     /// <summary>Parts of the item type IDs compared: the stock, and what Willow's trades give for wood (nuts, a coney).</summary>
-    private static readonly string[] s_Compared = { FirePit_Patches.WoodTypeId, FirePit_Patches.FirePitTypeId, "Hazelnut", "Chestnut", "Walnut", "Rabbit", "Coney" };
+    private static readonly string[] s_Compared = { FirePit_Patches.WoodTypeId, FirePit_Patches.FirePitTypeId, "Hazelnut", "Chestnut", "Walnut", "Rabbit", "Coney", Shed_Patches.ShedTypeId };
 
     /// <summary>Willow's shop: the entries added, her stock now, and the sell values of what her trades and this stock touch.</summary>
     public static object Report(bool restock)

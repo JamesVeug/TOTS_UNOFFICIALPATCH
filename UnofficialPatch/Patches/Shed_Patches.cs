@@ -16,10 +16,11 @@ using Object = UnityEngine.Object;
 namespace UnofficialPatch.Patches;
 
 /// <summary>
-/// U-02: the Peculiarly Stacked Wood Pile (<c>Ground_Woodstack_Planks</c>, a garden decoration) is also a store for
-/// Windfall Wood and picked flowers, which otherwise only fit in the backpack. Use it to open a storage screen as the
-/// pantry's, between the backpack and the woodpile store; every wood pile opens the one store, as every pantry the one
-/// Pantry. The first time a world loads with this mod and has no wood pile, one is put in the household Storage.
+/// U-02: the Outside Shed, a store for Windfall Wood and picked flowers, which otherwise only fit in the backpack. It is
+/// the game's Old Ruby's Shed (<c>Pier_Pond_Shed</c>, a small garden shed with a red roof and a round door, a decoration
+/// in no shop or reward), renamed; Willow Took sells it (U-05, <see cref="Shop_Patches"/>). Use it to open a storage
+/// screen as the pantry's, between the backpack and the shed's store; every shed opens the one store, as every pantry
+/// the one Pantry.
 /// <list type="bullet">
 /// <item>The store is an inventory of this mod's own (<see cref="InventoryName"/>, 30 stacks), made as the game makes its
 /// inventories. The game writes every inventory into its own block and, without this mod, would throw on this one as it
@@ -28,23 +29,28 @@ namespace UnofficialPatch.Patches;
 /// unseen, and come back with it.</item>
 /// <item>Windfall Wood and the picked flowers (<c>Flower_*</c>, not their vases) get the store in their valid inventories,
 /// after the backpack (so a new one still goes to the backpack); the game's storage screen checks exactly that.</item>
-/// <item>The wood pile's placeable prefab is a copy with the game's own store parts added (<see cref="PhysicalStorage"/>,
+/// <item>The shed's placeable prefab is a copy with the game's own store parts added (<see cref="PhysicalStorage"/>,
 /// <see cref="StorageInventory"/>); its storage screen is a copy of the chicken trough's (or the pantry's), set to this
-/// store, made the first time a wood pile is used (the trough is in the homestead's world tile, not loaded at start).
-/// Without this mod the wood pile is the decoration it was.</item>
+/// store, made the first time a shed is used (the trough is in the homestead's world tile, not loaded at start).
+/// Without this mod the shed is Old Ruby's Shed, the decoration it was.</item>
+/// <item>The store was first the Peculiarly Stacked Wood Pile's (<c>Ground_Woodstack_Planks</c>), given free; that is
+/// a plain decoration again. The store's inventory and save block keep their first names (<see cref="InventoryName"/>,
+/// <c>UnofficialPatch.Woodpile</c>), so what was put in it is there in the shed.</item>
 /// </list>
 /// The words shown (the store's name, the Use prompt, the tab) are passed as the game's text keys: the game shows a key it
 /// has no translation for as it is.
 /// </summary>
 [HarmonyPatch]
-public static class Woodpile_Patches
+public static class Shed_Patches
 {
     public const string InventoryName = "UnofficialPatch_Woodpile";
     private const int StoreCapacity = 30;
-    private const string WoodpileTypeId = "Ground_Woodstack_Planks";
+    internal const string ShedTypeId = "Pier_Pond_Shed";
     private const string WoodTypeId = "Wood_Windfall";
-    private const string StoreName = "Woodpile";
-    private const string OpenTip = "Open woodpile";
+    private const string DisplayName = "Outside Shed";
+    private const string Description = "A small garden shed. Use it to store Windfall Wood and picked flowers.";
+    private const string StoreName = DisplayName;
+    private const string OpenTip = "Open shed";
     private const string TabName = "Wood and flowers";
 
     private static readonly List<string> s_Allowed = new();
@@ -54,7 +60,7 @@ public static class Woodpile_Patches
     /// <summary>Inactive and kept across loads: the copied prefabs live under it, so they never wake.</summary>
     private static GameObject s_PrefabRoot;
 
-    private static GameObject s_WoodpilePrefab;
+    private static GameObject s_ShedPrefab;
     private static GameObject s_ScreenPrefab;
     private static PhysicalStorage s_Template;
     private static TotS.Audio.UIMusicConfiguration s_Music;
@@ -68,12 +74,34 @@ public static class Woodpile_Patches
         {
             if (s_PrefabRoot == null)
             {
-                s_PrefabRoot = new GameObject("UnofficialPatch_WoodpilePrefabs");
+                s_PrefabRoot = new GameObject("UnofficialPatch_ShedPrefabs");
                 s_PrefabRoot.SetActive(false);
                 Object.DontDestroyOnLoad(s_PrefabRoot);
             }
 
             return s_PrefabRoot;
+        }
+    }
+
+    // ------------------------------------------------------------------ its name
+
+    [HarmonyPatch(typeof(PreviewAspect), nameof(PreviewAspect.DisplayNameKey), MethodType.Getter)]
+    [HarmonyPostfix]
+    private static void DisplayNameKey_Postfix(PreviewAspect __instance, ref string __result)
+    {
+        if (__instance.ItemType != null && __instance.ItemType.name == ShedTypeId)
+        {
+            __result = DisplayName;
+        }
+    }
+
+    [HarmonyPatch(typeof(PreviewAspect), nameof(PreviewAspect.DescriptionKey), MethodType.Getter)]
+    [HarmonyPostfix]
+    private static void DescriptionKey_Postfix(PreviewAspect __instance, ref string __result)
+    {
+        if (__instance.ItemType != null && __instance.ItemType.name == ShedTypeId)
+        {
+            __result = Description;
         }
     }
 
@@ -131,7 +159,10 @@ public static class Woodpile_Patches
     [HarmonyPostfix]
     private static void InventoryManager_PostRead_Postfix() => s_Save.Apply("the inventories' read");
 
-    /// <summary>The store's block: its items (by item ID, as the game writes an inventory) and whether a wood pile was given.</summary>
+    /// <summary>
+    /// The store's block: its items (by item ID, as the game writes an inventory), then <see cref="Given"/>, kept from the
+    /// builds that gave a free wood pile (read and written back, so the layout is unchanged); nothing uses it now.
+    /// </summary>
     private sealed class WoodpileSave : ISaveGameSystem
     {
         private byte[] m_Pending;
@@ -197,7 +228,6 @@ public static class Woodpile_Patches
         public void PostReadSaveGame(SaveGameContext context)
         {
             Apply("the save's read");
-            GiveWoodpile();
         }
 
         /// <summary>Puts the read items into the store, once the game's items are in (after every system's read).</summary>
@@ -216,40 +246,11 @@ public static class Woodpile_Patches
 
             m_Pending = null;
             LastEvent = $"{store.Items.Count()} item(s) back in the store ({when})";
-            Plugin.Log.LogInfo($"[Woodpile] {LastEvent}.");
+            Plugin.Log.LogInfo($"[Shed] {LastEvent}.");
         }
     }
 
-    /// <summary>A world with no wood pile anywhere gets one in the household Storage, once.</summary>
-    private static void GiveWoodpile()
-    {
-        if (s_Save.Given || !Singleton<ItemManager>.TryGetInstance(out ItemManager items) || items == null ||
-            !Singleton<InventoryManager>.TryGetInstance(out InventoryManager inventories) || inventories == null)
-        {
-            return;
-        }
-
-        ItemType type = items.m_ItemTypes.Values.FirstOrDefault(t => t != null && IdOf(t) == WoodpileTypeId);
-        if (type == null)
-        {
-            s_Problem = "the wood pile's item type was not found";
-            return;
-        }
-
-        s_Save.Given = true;
-        if (items.m_ItemInstances.Values.Any(owned => owned != null && owned.ItemType == type))
-        {
-            s_Save.LastEvent = "this world has a wood pile already";
-            return;
-        }
-
-        Item woodpile = items.CreateItem(type);
-        bool added = inventories.Storage.Add(woodpile);
-        s_Save.LastEvent = added ? "a wood pile put in the Storage" : "the Storage had no room for a wood pile";
-        Plugin.Log.LogInfo($"[Woodpile] {s_Save.LastEvent}.");
-    }
-
-    // ------------------------------------------------------------------ what may go in, and the wood pile's prefab
+    // ------------------------------------------------------------------ what may go in, and the shed's prefab
 
     [HarmonyPatch(typeof(ItemManager), nameof(ItemManager.RegisterItemTypes))]
     [HarmonyPostfix]
@@ -278,7 +279,7 @@ public static class Woodpile_Patches
                 if (!s_StorageCopies.TryGetValue(storage, out StorageAspect copy))
                 {
                     copy = Object.Instantiate(storage);
-                    copy.name = storage.name + " (woodpile)";
+                    copy.name = storage.name + " (shed)";
                     s_StorageCopies[storage] = copy;
                 }
 
@@ -300,10 +301,10 @@ public static class Woodpile_Patches
 
         if (added > 0)
         {
-            Plugin.Log.LogInfo($"[Woodpile] {added} item type(s) may go in the woodpile store: {string.Join(", ", s_Allowed)}.");
+            Plugin.Log.LogInfo($"[Shed] {added} item type(s) may go in the shed's store: {string.Join(", ", s_Allowed)}.");
         }
 
-        MakeWoodpile(types.FirstOrDefault(t => IdOf(t) == WoodpileTypeId), types);
+        MakeShed(types.FirstOrDefault(t => IdOf(t) == ShedTypeId), types);
     }
 
     /// <summary>An item type's ID as the game's data names it (the asset's name, e.g. Wood_Windfall).</summary>
@@ -320,35 +321,35 @@ public static class Woodpile_Patches
         return id == WoodTypeId || (id.StartsWith("Flower_", StringComparison.Ordinal) && !id.EndsWith("_Vase", StringComparison.Ordinal) && storage.m_ValidInventories.Contains("Backpack"));
     }
 
-    /// <summary>The wood pile's placeable prefab: a copy with the game's own store parts added.</summary>
-    private static void MakeWoodpile(ItemType type, List<ItemType> types)
+    /// <summary>The shed's placeable prefab: a copy with the game's own store parts added.</summary>
+    private static void MakeShed(ItemType type, List<ItemType> types)
     {
         if (type == null)
         {
-            s_Problem = $"no item type {WoodpileTypeId}";
+            s_Problem = $"no item type {ShedTypeId}";
             return;
         }
 
         int index = type.m_Aspects.FindIndex(a => a is PlaceableAspect);
         if (index < 0)
         {
-            s_Problem = "the wood pile is not placeable";
+            s_Problem = "the shed is not placeable";
             return;
         }
 
         PlaceableAspect placeable = (PlaceableAspect)type.m_Aspects[index];
-        if (s_WoodpilePrefab != null && placeable.m_Prefab == s_WoodpilePrefab)
+        if (s_ShedPrefab != null && placeable.m_Prefab == s_ShedPrefab)
         {
             return; // a world loaded again: done already
         }
 
         if (placeable.m_Prefab == null)
         {
-            s_Problem = "the wood pile has no prefab";
+            s_Problem = "the shed has no prefab";
             return;
         }
 
-        if (s_WoodpilePrefab == null)
+        if (s_ShedPrefab == null)
         {
             GameObject copy = Object.Instantiate(placeable.m_Prefab, PrefabRoot.transform);
             copy.name = placeable.m_Prefab.name;
@@ -357,7 +358,7 @@ public static class Woodpile_Patches
             if (hub == null)
             {
                 Object.Destroy(copy);
-                s_Problem = "the wood pile's prefab has no InteractableHub";
+                s_Problem = "the shed's prefab has no InteractableHub";
                 return;
             }
 
@@ -373,7 +374,7 @@ public static class Woodpile_Patches
             storage.m_Interactable = interactable;
             storage.m_StorageInventory = storageInventory;
             storage.m_OpenPantryTipKey = OpenTip;
-            s_WoodpilePrefab = copy;
+            s_ShedPrefab = copy;
         }
 
         if (types.Any(t => t != type && t.m_Aspects.Contains(placeable)))
@@ -382,13 +383,13 @@ public static class Woodpile_Patches
             type.m_Aspects[index] = placeable;
         }
 
-        placeable.m_Prefab = s_WoodpilePrefab;
-        Plugin.Log.LogInfo("[Woodpile] The wood pile is a store too.");
+        placeable.m_Prefab = s_ShedPrefab;
+        Plugin.Log.LogInfo("[Shed] Old Ruby's Shed is the Outside Shed, a store for wood and flowers.");
     }
 
     // ------------------------------------------------------------------ its storage screen
 
-    /// <summary>The first use of a wood pile: its storage screen made from the chicken trough's (or the pantry's).</summary>
+    /// <summary>The first use of a shed: its storage screen made from the chicken trough's (or the pantry's).</summary>
     [HarmonyPatch]
     private static class QuickInteractEndPatch
     {
@@ -413,7 +414,7 @@ public static class Woodpile_Patches
 
         if (__instance.m_UIPrefab == null)
         {
-            Plugin.Log.LogWarning($"[Woodpile] The store cannot open: {s_Problem}.");
+            Plugin.Log.LogWarning($"[Shed] The store cannot open: {s_Problem}.");
             return false;
         }
 
@@ -442,7 +443,7 @@ public static class Woodpile_Patches
 
         s_Music = s_Template.m_UIMusicConfiguration;
         GameObject copy = Object.Instantiate(s_Template.m_UIPrefab, PrefabRoot.transform);
-        copy.name = "Woodpile" + s_Template.m_UIPrefab.name;
+        copy.name = "Shed" + s_Template.m_UIPrefab.name;
         StorageUIScreen screen = copy.GetComponentInChildren<StorageUIScreen>(true);
         if (screen == null)
         {
@@ -457,11 +458,11 @@ public static class Woodpile_Patches
         IInventoryDisplayFilter first = screen.m_NavBar != null && screen.m_NavBar.m_DisplayFilters != null ? screen.m_NavBar.m_DisplayFilters.FirstOrDefault(f => f != null) : null;
         s_Filters = new IInventoryDisplayFilter[] { new StoreFilter(first) };
         s_ScreenPrefab = copy;
-        Plugin.Log.LogInfo($"[Woodpile] Its storage screen is made from the {s_Template.m_StorageInventory.m_InventoryName}'s ({s_Template.m_UIPrefab.name}).");
+        Plugin.Log.LogInfo($"[Shed] Its storage screen is made from the {s_Template.m_StorageInventory.m_InventoryName}'s ({s_Template.m_UIPrefab.name}).");
         return copy;
     }
 
-    /// <summary>The woodpile's screen has one tab with everything in it (set as its tabs are made, not on the prefab).</summary>
+    /// <summary>The shed's screen has one tab with everything in it (set as its tabs are made, not on the prefab).</summary>
     [HarmonyPatch(typeof(StorageNavBar), nameof(StorageNavBar.Init))]
     [HarmonyPrefix]
     private static void NavBar_Init_Prefix(StorageNavBar __instance, StorageUIScreen parentScreen)
@@ -499,7 +500,7 @@ public static class Woodpile_Patches
             stacks = store?.StackCount,
             items = store?.Items.GroupBy(i => IdOf(i.ItemType)).Select(g => new { type = g.Key, count = g.Count() }).ToList(),
             allowed = s_Allowed.ToList(),
-            prefab = s_WoodpilePrefab != null ? s_WoodpilePrefab.name : null,
+            prefab = s_ShedPrefab != null ? s_ShedPrefab.name : null,
             screen = s_ScreenPrefab != null ? s_ScreenPrefab.name : null,
             music = s_Music != null ? s_Music.name : null,
             opened = s_Opened,

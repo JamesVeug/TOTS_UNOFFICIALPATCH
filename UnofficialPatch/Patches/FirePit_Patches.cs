@@ -25,7 +25,7 @@ namespace UnofficialPatch.Patches;
 /// keeps what is left and burns again when put down. Each fire pit's burn time is kept by item ID in this mod's save
 /// block (<see cref="FirePitSave"/>); the game alone skips the block, and the fire pit is the cold decoration it was.</item>
 /// <item>Its placeable prefab is a copy with an <see cref="Interactable"/> and a <see cref="FirePit"/> added, as U-02's
-/// wood pile; the words shown are passed as the game's text keys, which it shows as they are.</item>
+/// Outside Shed; the words shown are passed as the game's text keys, which it shows as they are.</item>
 /// <item>A player buys fire pits from Willow Took (U-05, <see cref="Shop_Patches"/>); none is given.</item>
 /// </list>
 /// </summary>

@@ -52,8 +52,8 @@ internal static class ControlTools
             readOnly: true);
 
         Add(addTool, "stores",
-            "The game's physical stores loaded now (the pantry, the chicken trough, U-02's woodpiles): each one's object, inventory, storage screen prefab (its inventory name, label key, pantry flag, tab filters) and Use prompt key; " +
-            "and U-02's woodpile store: its inventory's contents and capacity, the item types allowed in, the wood pile type's prefab, the save block.",
+            "The game's physical stores loaded now (the pantry, the chicken trough, U-02's Outside Sheds): each one's object, inventory, storage screen prefab (its inventory name, label key, pantry flag, tab filters) and Use prompt key; " +
+            "and U-02's shed store: its inventory's contents and capacity, the item types allowed in, the shed type's prefab, the save block.",
             (Func<string, string>)Stores,
             "{\"type\": \"object\", \"properties\": {}}",
             readOnly: true);
@@ -80,7 +80,7 @@ internal static class ControlTools
             "\"properties\": {\"intensity\": {\"type\": \"number\"}, \"range\": {\"type\": \"number\"}, \"height\": {\"type\": \"number\"}, \"flameScale\": {\"type\": \"number\"}}}}}");
 
         Add(addTool, "willow_shop",
-            "U-05: Willow Took's shop: the stock entries this mod added (Windfall Wood, the Fire Pit), her shop's refresh rate and days since, how many of each she has now and at what price, " +
+            "U-05: Willow Took's shop: the stock entries this mod added (Windfall Wood, the Fire Pit, the Outside Shed), her shop's refresh rate and days since, how many of each she has now and at what price, " +
             "and the sell values of the wood, the fire pit and what her trades give for wood. TEST AID: {restock: true} restocks her shop now (the game's debug restock), changing the save.",
             (Func<string, string>)ShopTool,
             "{\"type\": \"object\", \"properties\": {\"restock\": {\"type\": \"boolean\"}}}");
@@ -244,7 +244,7 @@ internal static class ControlTools
                 };
             })
             .ToList();
-        return JsonConvert.SerializeObject(new { stores, woodpile = Woodpile_Patches.Report() });
+        return JsonConvert.SerializeObject(new { stores, shed = Shed_Patches.Report() });
     }
 
     private static string PathOf(Transform t)
