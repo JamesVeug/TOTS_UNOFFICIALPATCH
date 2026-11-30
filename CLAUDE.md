@@ -1,12 +1,12 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this folder.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this is
 
 A BepInEx 5 plugin (`UnofficialPatch.dll`, GUID `TOTS.UnofficialPatch`) that improves the game *Tales of the Shire* itself: fixes for its defects (errors the unmodded game throws, behaviour it evidently did not mean), and changes or additions to it. Nothing multiplayer.
 
-It lives inside the TOTS_Multiplayer repository for now and will move to its own repository (github.com/JamesVeug/TOTS_UNOFFICIALPATCH, created empty 2026-11-30): it must stay independent of everything outside this folder. No reference to the multiplayer projects (`TOTS_Multiplayer`, `RealtimeService`, the service layers) or to ModdingTools, and they none to it. A game defect found while working on the multiplayer belongs here, with its fix removed from the multiplayer.
+Its own repository (github.com/JamesVeug/TOTS_UNOFFICIALPATCH, checked out at `C:\GitProjects\TOTS_UNOFFICIALPATCH`), moved out of the multiplayer mod's repository (TOTS_Multiplayer, `C:\GitProjects\TOTS_Multiplayer`) on 2026-11-30 with its history. It stays independent of the multiplayer mod: no reference to its projects (`TOTS_Multiplayer`, `RealtimeService`, the service layers) or to ModdingTools, and they none to it. A game defect found while working on the multiplayer belongs here, with its fix removed from the multiplayer.
 
 ## Build
 
@@ -16,7 +16,7 @@ dotnet build UnofficialPatch.sln                                 # build AND dep
 ```
 
 - A full build deploys: its `Deploy` target packages the DLL, `README.md`, `CHANGELOG.md` and `manifest.json` into `bin\<Config>\net48\NexusMods\` and copies them into the game's `BepInEx\plugins\UnofficialPatch\`. Those three files are player-facing.
-- The game's install path `TOTSPath` comes from the nearest `Directory.Path.props` at or above this folder (git-ignored; for now the multiplayer repository's root one):
+- The game's install path `TOTSPath` comes from the nearest `Directory.Path.props` at or above the project (git-ignored, one per machine; this repository's root has one):
   ```xml
   <Project><PropertyGroup><TOTSPath>C:\Program Files (x86)\Steam\steamapps\common\TOTS</TOTSPath></PropertyGroup></Project>
   ```
@@ -34,7 +34,7 @@ dotnet build UnofficialPatch.sln                                 # build AND dep
 - Every Tales of the Shire mod's README recommends installing the [BepInEx Pack for Tales of the Shire](https://www.nexusmods.com/talesoftheshirealordoftheringsgame/mods/6) from Nexus Mods to play mods (the user, 2026-11-30); keep it in any README or install step written here.
 - `CHANGELOG.md` is the version history: under each version, the same kind of list (Added, Changed, Fixed), holding only what that version changed, with short bullets too.
 - One file per game area, `Patches/<Area>_Patches.cs`, static `[HarmonyPatch]` classes applied in bulk by `Plugin.Awake`.
-- Read the game's code before writing a patch: ILSpy output is in the multiplayer repository's `Decompiled/` (git-ignored, copyrighted: never commit it or copy game code here). For a transpiler, check real IL.
+- Read the game's code before writing a patch: ILSpy output is in the multiplayer repository's `Decompiled/` (`C:\GitProjects\TOTS_Multiplayer\Decompiled\Assembly-CSharp\`, one file per type; regenerated as its `docs/reference/DECOMPILED.md` says; copyrighted: never commit it here or copy game code into this mod). For a transpiler, check real IL.
 - Prefer fixing the cause over hiding the error. Silence an error only when it is harmless and the cause cannot be reached.
 - Each patch class's summary says what the player saw, the cause in the game's code and what the fix does.
 - Log through `Plugin.Log`, once per kind of event, not per frame.
