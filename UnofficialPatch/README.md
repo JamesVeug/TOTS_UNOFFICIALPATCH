@@ -6,7 +6,7 @@ A BepInEx 5 mod that improves *Tales of the Shire*.
 
 Everything this mod changes, compared with the game without any mods:
 
-- Added a Fire Pit for the garden that burns Windfall Wood and lights the garden at night. Each piece of wood burns for 4 hours, up to a day. You get one in your Storage.
+- Added a Fire Pit for the garden that burns Windfall Wood and lights the garden at night. Each piece of wood burns for 4 hours, up to a day.
 - Added Windfall Wood and the Fire Pit to Willow Took's shop. In a game saved before you installed the mod, they are there from her next restock (the next day).
 - Added a store to the Peculiarly Stacked Wood Pile for Windfall Wood and flowers, up to 30 slots. You get a wood pile in your Storage if you have none. What is in the store does not count for a quest until you take it out.
 - Added all food to decorate mode: ingredients, fish, cheeses, jams and seasonings can be placed around the home, not just meals.

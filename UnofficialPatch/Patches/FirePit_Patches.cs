@@ -26,7 +26,7 @@ namespace UnofficialPatch.Patches;
 /// block (<see cref="FirePitSave"/>); the game alone skips the block, and the fire pit is the cold decoration it was.</item>
 /// <item>Its placeable prefab is a copy with an <see cref="Interactable"/> and a <see cref="FirePit"/> added, as U-02's
 /// wood pile; the words shown are passed as the game's text keys, which it shows as they are.</item>
-/// <item>The first time a world loads with this mod and has no fire pit, one is put in the household Storage.</item>
+/// <item>A player buys fire pits from Willow Took (U-05, <see cref="Shop_Patches"/>); none is given.</item>
 /// </list>
 /// </summary>
 [HarmonyPatch]
@@ -202,7 +202,10 @@ public static class FirePit_Patches
     [HarmonyPostfix]
     private static void InventoryManager_OnDisable_Postfix() => SaveGameManager.Instance?.RemoveSystem(s_Save);
 
-    /// <summary>Whether a fire pit was given, and each fire pit's burn time by item ID.</summary>
+    /// <summary>
+    /// Each fire pit's burn time by item ID. <see cref="Given"/> is kept from the builds that gave a free fire pit in
+    /// Storage (read and written back, so the block's layout is unchanged); nothing uses it now.
+    /// </summary>
     private sealed class FirePitSave : ISaveGameSystem
     {
         public bool Given;
@@ -272,36 +275,7 @@ public static class FirePit_Patches
         {
             // Every system has read now, the clock too: each fire's mark is the time it was saved at
             s_Ready = true;
-            GiveFirePit();
         }
-    }
-
-    /// <summary>A world with no fire pit anywhere gets one in the household Storage, once.</summary>
-    private static void GiveFirePit()
-    {
-        if (s_Save.Given || !Singleton<ItemManager>.TryGetInstance(out ItemManager items) || items == null ||
-            !Singleton<InventoryManager>.TryGetInstance(out InventoryManager inventories) || inventories == null)
-        {
-            return;
-        }
-
-        ItemType type = items.m_ItemTypes.Values.FirstOrDefault(t => t != null && t.name == FirePitTypeId);
-        if (type == null)
-        {
-            s_Problem = "the fire pit's item type was not found";
-            return;
-        }
-
-        s_Save.Given = true;
-        if (items.m_ItemInstances.Values.Any(owned => owned != null && owned.ItemType == type))
-        {
-            s_Save.LastEvent = "this world has a fire pit already";
-            return;
-        }
-
-        bool added = inventories.Storage.Add(items.CreateItem(type));
-        s_Save.LastEvent = added ? "a fire pit put in the Storage" : "the Storage had no room for a fire pit";
-        Plugin.Log.LogInfo($"[FirePit] {s_Save.LastEvent}.");
     }
 
     // ------------------------------------------------------------------ the prefab
