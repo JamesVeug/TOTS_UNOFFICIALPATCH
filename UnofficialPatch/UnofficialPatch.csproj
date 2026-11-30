@@ -49,7 +49,7 @@
         </PropertyGroup>
 
         <RemoveDir Directories="$(OutputPath)NexusMods" />
-        <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;README.md;CHANGELOG.md;manifest.json" DestinationFolder="$(PackageDir)" />
+        <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll;README.md;CHANGELOG.md;manifest.json;icon.png;..\LICENSE" DestinationFolder="$(PackageDir)" />
         <!-- The main menu's pictures (MenuBackground_Patches) -->
         <ItemGroup>
             <MenuBackgrounds Include="MenuBackgrounds\*.jpg;MenuBackgrounds\index.json" />

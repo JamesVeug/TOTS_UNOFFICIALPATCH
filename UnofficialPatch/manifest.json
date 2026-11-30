@@ -1,7 +1,7 @@
 {
   "name": "UnofficialPatch",
   "version_number": "0.1.0",
-  "website_url": "",
-  "description": "Improvements to Tales of the Shire.",
+  "website_url": "https://github.com/JamesVeug/TOTS_UNOFFICIALPATCH",
+  "description": "Fixes for Tales of the Shire's own bugs, plus a garden Fire Pit, a wood pile store, food as decorations, bigger fish stacks and a main menu that shows where you last saved.",
   "dependencies": ["BepInEx-BepInExPack-5.4.2100"]
 }

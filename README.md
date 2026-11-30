@@ -21,7 +21,11 @@ dotnet build UnofficialPatch.sln                                 # build, packag
 
 | Path | What |
 |---|---|
-| `UnofficialPatch/` | The mod: `Plugin.cs`, one `Patches/<Area>_Patches.cs` per game area, the player README, changelog and `manifest.json`, the main menu's pictures |
+| `UnofficialPatch/` | The mod: `Plugin.cs`, one `Patches/<Area>_Patches.cs` per game area, the player README, changelog, `manifest.json` and `icon.png`, the main menu's pictures |
 | `BACKLOG.md` | Planned changes, and what is left to decide |
 | `Tools/MenuBackgrounds/` | Records the main menu's pictures from the running game |
 | `CLAUDE.md` | How the mod is built, tested and documented |
+
+## Licence
+
+The code is under the MIT licence ([LICENSE](LICENSE)). The pictures (`UnofficialPatch/icon.png` and `UnofficialPatch/MenuBackgrounds/`) are screenshots of *Tales of the Shire*, whose look and content belong to its makers.

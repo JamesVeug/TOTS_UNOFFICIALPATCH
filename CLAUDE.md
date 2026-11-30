@@ -15,7 +15,7 @@ dotnet build UnofficialPatch\UnofficialPatch.csproj -t:Compile   # compile only,
 dotnet build UnofficialPatch.sln                                 # build AND deploy into the game
 ```
 
-- A full build deploys: its `Deploy` target packages the DLL, `README.md`, `CHANGELOG.md` and `manifest.json` into `bin\<Config>\net48\NexusMods\` and copies them into the game's `BepInEx\plugins\UnofficialPatch\`. Those three files are player-facing.
+- A full build deploys: its `Deploy` target packages the DLL, `README.md`, `CHANGELOG.md`, `manifest.json`, `icon.png` and the root `LICENSE` (MIT) into `bin\<Config>\net48\NexusMods\` and copies them into the game's `BepInEx\plugins\UnofficialPatch\`. All but the DLL are player-facing. `icon.png` (256x256) is a placeholder: the fire pit lit at night by the hobbit door, recorded with the `menu_record` control tool and cropped.
 - The game's install path `TOTSPath` comes from the nearest `Directory.Path.props` at or above the project (git-ignored, one per machine; this repository's root has one):
   ```xml
   <Project><PropertyGroup><TOTSPath>C:\Program Files (x86)\Steam\steamapps\common\TOTS</TOTSPath></PropertyGroup></Project>

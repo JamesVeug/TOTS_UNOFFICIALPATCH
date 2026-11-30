@@ -1,14 +1,40 @@
 # Build output
 bin/
 obj/
+[Dd]ebug/
+[Rr]elease/
+*.zip
+*.nupkg
+*.snupkg
+packages/
+TestResults/
 
 # IDE and per-user files
 .vs/
+.vscode/
 .idea/
 *.user
 *.suo
+*.userprefs
+*.DotSettings.user
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
 
 # Per-machine game path
 Directory.Path.props
+
+# Decompiled game code (copyrighted; it lives in TOTS_Multiplayer's Decompiled/, never here)
+Decompiled/
+
+# Tools
 Tools/MenuBackgrounds/previews/
 __pycache__/
+*.pyc
