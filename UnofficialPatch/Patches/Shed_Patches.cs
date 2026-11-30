@@ -17,8 +17,8 @@ namespace UnofficialPatch.Patches;
 
 /// <summary>
 /// U-02: the Outside Shed, a store for Windfall Wood and picked flowers, which otherwise only fit in the backpack. It is
-/// the game's Old Ruby's Shed (<c>Pier_Pond_Shed</c>, a small garden shed with a red roof and a round door, a decoration
-/// in no shop or reward), renamed; Willow Took sells it (U-05, <see cref="Shop_Patches"/>). Use it to open a storage
+/// the game's Old Ruby's Shed (<c>Pier_Pond_Shed</c>, a decoration in no shop or reward), renamed and given the Simple
+/// Wardrobe's model and icons; Willow Took sells it (U-05, <see cref="Shop_Patches"/>). Use it to open a storage
 /// screen as the pantry's, between the backpack and the shed's store; every shed opens the one store, as every pantry
 /// the one Pantry.
 /// <list type="bullet">
@@ -46,9 +46,12 @@ public static class Shed_Patches
     public const string InventoryName = "UnofficialPatch_Woodpile";
     private const int StoreCapacity = 30;
     internal const string ShedTypeId = "Pier_Pond_Shed";
+
+    /// <summary>The item whose model the shed takes: the Simple Wardrobe (the user's choice, 2026-12-01).</summary>
+    private const string ModelTypeId = "StandardWardrobe_ItemType";
     private const string WoodTypeId = "Wood_Windfall";
     private const string DisplayName = "Outside Shed";
-    private const string Description = "A small garden shed. Use it to store Windfall Wood and picked flowers.";
+    private const string Description = "A shed for the garden. Use it to store Windfall Wood and picked flowers.";
     private const string StoreName = DisplayName;
     private const string OpenTip = "Open shed";
     private const string TabName = "Wood and flowers";
@@ -321,7 +324,11 @@ public static class Shed_Patches
         return id == WoodTypeId || (id.StartsWith("Flower_", StringComparison.Ordinal) && !id.EndsWith("_Vase", StringComparison.Ordinal) && storage.m_ValidInventories.Contains("Backpack"));
     }
 
-    /// <summary>The shed's placeable prefab: a copy with the game's own store parts added.</summary>
+    /// <summary>
+    /// The shed's placeable prefab: a copy of the Simple Wardrobe's (<see cref="ModelTypeId"/>) with the game's own store
+    /// parts added, and the wardrobe's icons and display model for its pictures in the shops and menus. Its placing rules
+    /// (the placeable aspect's traits) stay the shed's, so it still goes in the garden.
+    /// </summary>
     private static void MakeShed(ItemType type, List<ItemType> types)
     {
         if (type == null)
@@ -343,22 +350,48 @@ public static class Shed_Patches
             return; // a world loaded again: done already
         }
 
-        if (placeable.m_Prefab == null)
+        ItemType model = types.FirstOrDefault(t => IdOf(t) == ModelTypeId);
+        PlaceableAspect modelPlaceable = model != null && model.TryGetAspect(out PlaceableAspect found) ? found : null;
+        GameObject source = modelPlaceable != null && modelPlaceable.m_Prefab != null ? modelPlaceable.m_Prefab : placeable.m_Prefab;
+        if (source == null)
         {
             s_Problem = "the shed has no prefab";
             return;
         }
 
+        if (source == placeable.m_Prefab)
+        {
+            s_Problem = $"no {ModelTypeId} to take the model from: the shed keeps its own";
+        }
+
         if (s_ShedPrefab == null)
         {
-            GameObject copy = Object.Instantiate(placeable.m_Prefab, PrefabRoot.transform);
-            copy.name = placeable.m_Prefab.name;
+            GameObject copy = Object.Instantiate(source, PrefabRoot.transform);
+            copy.name = "OutsideShed_DecorationItemPrefab";
+            // The wardrobe's own uses go: its clothes screen (a WardrobeStation answering the shared Interactable), its
+            // lock until the story's quests are done; and its item component names the shed
+            foreach (TotS.Customisation.WardrobeStation station in copy.GetComponentsInChildren<TotS.Customisation.WardrobeStation>(true))
+            {
+                Transform parent = station.transform.parent;
+                Object.DestroyImmediate(parent != null && parent != copy.transform ? parent.gameObject : station.gameObject);
+            }
+
+            foreach (PlaceableBlockDecorationTillQuestsComplete block in copy.GetComponentsInChildren<PlaceableBlockDecorationTillQuestsComplete>(true))
+            {
+                Object.DestroyImmediate(block);
+            }
+
+            foreach (ItemComponent component in copy.GetComponentsInChildren<ItemComponent>(true))
+            {
+                component.m_ItemType = type;
+            }
+
             // A decoration has the hub its colliders report to, but nothing to use: an Interactable is added for the store
             InteractableHub hub = copy.GetComponent<InteractableHub>();
             if (hub == null)
             {
                 Object.Destroy(copy);
-                s_Problem = "the shed's prefab has no InteractableHub";
+                s_Problem = $"{source.name} has no InteractableHub";
                 return;
             }
 
@@ -384,7 +417,31 @@ public static class Shed_Patches
         }
 
         placeable.m_Prefab = s_ShedPrefab;
-        Plugin.Log.LogInfo("[Shed] Old Ruby's Shed is the Outside Shed, a store for wood and flowers.");
+        UseModelPictures(type, model, types);
+        Plugin.Log.LogInfo($"[Shed] Old Ruby's Shed is the Outside Shed, a store for wood and flowers, with the model of {source.name}.");
+    }
+
+    /// <summary>The shed's icons and display model (shops, storage, menus) are the wardrobe's.</summary>
+    private static void UseModelPictures(ItemType type, ItemType model, List<ItemType> types)
+    {
+        int index = type.m_Aspects.FindIndex(a => a is PreviewAspect);
+        if (index < 0 || model == null || !model.TryGetAspect(out PreviewAspect from) || from == null)
+        {
+            return;
+        }
+
+        PreviewAspect preview = (PreviewAspect)type.m_Aspects[index];
+        if (types.Any(t => t != type && t.m_Aspects.Contains(preview)))
+        {
+            preview = Object.Instantiate(preview);
+            preview.m_ItemType = type;
+            type.m_Aspects[index] = preview;
+        }
+
+        preview.m_Icon = from.m_Icon;
+        preview.m_HighResIcon = from.m_HighResIcon;
+        preview.m_AutoGeneratedIcon = from.m_AutoGeneratedIcon;
+        preview.m_DisplayPrefab = from.m_DisplayPrefab;
     }
 
     // ------------------------------------------------------------------ its storage screen
