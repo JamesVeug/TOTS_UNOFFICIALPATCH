@@ -34,10 +34,10 @@ public static class FirePit_Patches
 {
     internal const string FirePitTypeId = "Campfire_Spit_Noakes";
     internal const string WoodTypeId = "Wood_Windfall";
-    internal const float MinutesPerWood = 120f;
+    internal const float MinutesPerWood = 240f;
     internal const float MaxMinutes = 24f * 60f;
     private const string DisplayName = "Fire Pit";
-    private const string Description = "A ring of stones for a fire. Use it with Windfall Wood in your backpack to light it: each piece burns for 2 hours, and the fire lights the garden at night.";
+    private const string Description = "A ring of stones for a fire. Use it with Windfall Wood in your backpack to light it: each piece burns for 4 hours, and the fire lights the garden at night.";
 
     private static readonly FirePitSave s_Save = new();
     private static readonly Dictionary<ItemID, Fire> s_Fires = new();
