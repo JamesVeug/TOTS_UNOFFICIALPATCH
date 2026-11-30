@@ -537,11 +537,12 @@ internal sealed class SavePictures : MonoBehaviour
 /// Records a menu picture: renders the game camera (at its own pose or one given) into a texture, so without the
 /// HUD, with every hobbit (the player's too), animal, fish shadow and ripple, the guide bird, the sparkles on things to use and world-space UI hidden for that
 /// one render. Used for each save's own picture (<see cref="SavePictures"/>), and by the control tools to record the
-/// pictures this mod ships.
+/// pictures this mod ships. <paramref name="keepCharacters"/> (the control tool's, for the mod's icon) leaves the hobbits
+/// and villagers in.
 /// </summary>
 internal static class MenuBackgroundRecorder
 {
-    internal static (Vector3 position, Quaternion rotation) Record(string path, int width, int quality, Vector3? position, Quaternion? rotation)
+    internal static (Vector3 position, Quaternion rotation) Record(string path, int width, int quality, Vector3? position, Quaternion? rotation, bool keepCharacters = false)
     {
         Camera camera = Camera.main ?? throw new InvalidOperationException("no main camera");
         int height = Mathf.RoundToInt(width * 9f / 16f);
@@ -557,7 +558,7 @@ internal static class MenuBackgroundRecorder
         float previousAspect = camera.aspect;
         try
         {
-            Hide(renderers, canvases);
+            Hide(renderers, canvases, keepCharacters);
             cameraTransform.SetPositionAndRotation(usedPosition, usedRotation);
             camera.targetTexture = target;
             camera.aspect = width / (float)height;
@@ -591,7 +592,7 @@ internal static class MenuBackgroundRecorder
         return (usedPosition, usedRotation);
     }
 
-    private static void Hide(List<Renderer> renderers, List<Canvas> canvases)
+    private static void Hide(List<Renderer> renderers, List<Canvas> canvases, bool keepCharacters)
     {
         void HideUnder(Component root)
         {
@@ -604,7 +605,7 @@ internal static class MenuBackgroundRecorder
                 }
             }
         }
-        foreach (CharacterBase character in UnityEngine.Object.FindObjectsOfType<CharacterBase>())
+        foreach (CharacterBase character in keepCharacters ? Array.Empty<CharacterBase>() : UnityEngine.Object.FindObjectsOfType<CharacterBase>())
         {
             HideUnder(character);
         }

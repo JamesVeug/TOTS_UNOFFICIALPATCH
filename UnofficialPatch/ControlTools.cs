@@ -31,7 +31,8 @@ internal static class ControlTools
             "\"folder\": {\"type\": \"string\", \"description\": \"Default: <game data>/UnofficialPatch/MenuRecordings.\"}, " +
             "\"position\": {\"type\": \"object\", \"properties\": {\"x\": {\"type\": \"number\"}, \"y\": {\"type\": \"number\"}, \"z\": {\"type\": \"number\"}}}, " +
             "\"yaw\": {\"type\": \"number\"}, \"pitch\": {\"type\": \"number\"}, " +
-            "\"width\": {\"type\": \"integer\", \"description\": \"Default 1920 (16:9).\"}, \"quality\": {\"type\": \"integer\", \"description\": \"JPG quality, default 85.\"}}, " +
+            "\"width\": {\"type\": \"integer\", \"description\": \"Default 1920 (16:9).\"}, \"quality\": {\"type\": \"integer\", \"description\": \"JPG quality, default 85.\"}, " +
+            "\"hobbits\": {\"type\": \"boolean\", \"description\": \"Keep the hobbits and villagers in (for the mod's icon); default false.\"}}, " +
             "\"required\": [\"file\"]}");
 
         Add(addTool, "menu_background",
@@ -77,7 +78,15 @@ internal static class ControlTools
             "{\"type\": \"object\", \"properties\": {\"minutes\": {\"type\": \"number\", \"description\": \"Set the nearest loaded fire pit's burn time (game minutes).\"}, " +
             "\"look\": {\"type\": \"object\", \"description\": \"Tune the fire's look for this session: intensity, range, height (the light's), flameScale.\", " +
             "\"properties\": {\"intensity\": {\"type\": \"number\"}, \"range\": {\"type\": \"number\"}, \"height\": {\"type\": \"number\"}, \"flameScale\": {\"type\": \"number\"}}}}}");
+
+        Add(addTool, "willow_shop",
+            "U-05: Willow Took's shop: the stock entries this mod added (Windfall Wood, the Fire Pit), her shop's refresh rate and days since, how many of each she has now and at what price, " +
+            "and the sell values of the wood, the fire pit and what her trades give for wood. TEST AID: {restock: true} restocks her shop now (the game's debug restock), changing the save.",
+            (Func<string, string>)ShopTool,
+            "{\"type\": \"object\", \"properties\": {\"restock\": {\"type\": \"boolean\"}}}");
     }
+
+    private static string ShopTool(string json) => JsonConvert.SerializeObject(Shop_Patches.Report((bool?)Args(json)["restock"] ?? false));
 
     private static string FirePitTool(string json)
     {
@@ -281,7 +290,7 @@ internal static class ControlTools
         int width = (int?)args["width"] ?? 1920;
         int quality = (int?)args["quality"] ?? 85;
         string path = Path.Combine(folder, file);
-        (Vector3 used, Quaternion usedRotation) = MenuBackgroundRecorder.Record(path, width, quality, position, rotation);
+        (Vector3 used, Quaternion usedRotation) = MenuBackgroundRecorder.Record(path, width, quality, position, rotation, (bool?)args["hobbits"] ?? false);
         TotS.PlayerManager.TryGetActivePlayer(out TotS.Player player);
         Vector3 euler = usedRotation.eulerAngles;
         return Json(new

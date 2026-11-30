@@ -3,6 +3,7 @@
 ## 0.1.0
 
 - Added a Fire Pit for the garden that burns Windfall Wood and lights the garden at night.
+- Added Windfall Wood and the Fire Pit to Willow Took's shop.
 - Added a store to the Peculiarly Stacked Wood Pile for Windfall Wood and flowers.
 - Added all food to decorate mode, not just meals.
 - Added a picture of the Continue save's place behind the main menu.
